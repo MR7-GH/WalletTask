@@ -8,7 +8,7 @@ class Wallet(models.Model):
     balance = models.BigIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-    
+
     def deposit(self, amount: int):
         self.balance += amount
 
