@@ -44,13 +44,15 @@ class Transaction(models.Model):
     wallet = models.ForeignKey(
         Wallet,
         on_delete=models.CASCADE,
-        related_name="transactions"
+        related_name="transactions",
+        default=0,
     )
 
     # Transaction Type as ENUM
     t_type = models.CharField(
         max_length=20,
-        choices=Type
+        choices=Type,
+        default=Type.DEPOSIT,
     )
 
     # Transaction Status as ENUM
@@ -67,8 +69,8 @@ class Transaction(models.Model):
         help_text="Unix timestamp for scheduled execution"
     )
 
-    # When it has been finished
-    processed_at = models.DateTimeField(
+    # When it was created
+    created_at = models.DateTimeField(
         null=True,
         blank=True
     )

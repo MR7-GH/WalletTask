@@ -1,10 +1,11 @@
+import uuid
 from django.db import transaction
 from wallets.models import Wallet, Transaction
 from django.utils import timezone
-
+from django.db import models
 
 @transaction.atomic
-def deposit(wallet_uuid: str, amount: int, idempotency_key: str | None = None,) -> Transaction:
+def deposit(wallet_uuid: uuid.UUID, amount: int, idempotency_key: str | None = None,) -> Transaction:
     if amount <= 0:
         raise ValueError("amount must be positive")
 
@@ -21,7 +22,7 @@ def deposit(wallet_uuid: str, amount: int, idempotency_key: str | None = None,) 
     wallet = (
         Wallet.objects
         .select_for_update()
-        .get(id=wallet_uuid)
+        .get(uuid=wallet_uuid)
     )
 
 
@@ -34,11 +35,10 @@ def deposit(wallet_uuid: str, amount: int, idempotency_key: str | None = None,) 
     tx = Transaction.objects.create(
         created_at=timezone.now(),
         wallet=wallet,
-        type=Transaction.Type.DEPOSIT,
+        t_type=Transaction.Type.DEPOSIT,
         status=Transaction.Status.SUCCESS,
         amount=amount,
         idempotency_key=idempotency_key,
-        processed_at=timezone.now(),
     )
 
     return tx
