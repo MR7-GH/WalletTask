@@ -1,0 +1,7 @@
+pytest
+pytest-django
+pytest-cov
+pytest-celery
+factory-boy
+faker
+redis
