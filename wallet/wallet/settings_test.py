@@ -26,7 +26,7 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
 
 # Redis tests space (I found that DB number 15 mostly be used for testing)
-REDIS_URL = "redis://127.0.0.1:6379/15"
+REDIS_URL = "infrastructure://127.0.0.1:6379/15"
 
 CACHES = {
     "default": {
@@ -34,6 +34,11 @@ CACHES = {
         "LOCATION": REDIS_URL,
     }
 }
+
+# Redis for being used as a Broker (For celery)
+REDIS_HOST = "127.0.0.1"
+REDIS_PORT = 6379
+REDIS_TRANSACTION_DB = 15
 
 
 # CELERY options

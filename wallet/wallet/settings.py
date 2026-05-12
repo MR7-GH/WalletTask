@@ -87,6 +87,11 @@ DATABASES = {
     }
 }
 
+# Redis for being used as a Broker (For celery)
+REDIS_HOST = "127.0.0.1"
+REDIS_PORT = 6379
+REDIS_TRANSACTION_DB = 2
+
 
 # Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators
