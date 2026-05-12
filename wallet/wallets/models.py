@@ -6,7 +6,9 @@ from django.db import models
 class Wallet(models.Model):
     uuid = models.UUIDField(default=uuid.uuid4, unique=True)
     balance = models.BigIntegerField(default=0)
-
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
     def deposit(self, amount: int):
         self.balance += amount
 
