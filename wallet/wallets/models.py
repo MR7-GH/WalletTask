@@ -30,7 +30,8 @@ class Transaction(models.Model):
         PENDING = "pending", "Pending"
         SUCCESS = "success", "Success"
         FAILED = "failed", "Failed"
-
+        SCHEDULED = "scheduled" , "Scheduled" # Added this one for redis queue
+        PROCESSING = "processing", "Processing" # Added this one for those time we are waiting for Third-Party Response
     amount = models.BigIntegerField()
 
     # ID for PK

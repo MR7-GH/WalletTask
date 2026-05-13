@@ -2,10 +2,11 @@ import uuid
 from django.db import transaction
 from wallets.models import Wallet, Transaction
 from django.utils import timezone
-from django.db import models
+from django.core.exceptions import ObjectDoesNotExist
+
 
 @transaction.atomic
-def deposit(wallet_uuid: uuid.UUID, amount: int, idempotency_key: str | None = None,) -> Transaction:
+def deposit(wallet_uuid: uuid.UUID, amount: int, idempotency_key: str | None = None, ) -> Transaction:
     if amount <= 0:
         raise ValueError("amount must be positive")
 
@@ -19,12 +20,15 @@ def deposit(wallet_uuid: uuid.UUID, amount: int, idempotency_key: str | None = N
             return existing_transaction
 
     # Lock wallet row
-    wallet = (
-        Wallet.objects
-        .select_for_update()
-        .get(uuid=wallet_uuid)
-    )
+    try:
+        wallet = (
+            Wallet.objects
+            .select_for_update()
+            .get(uuid=wallet_uuid)
+        )
 
+    except Wallet.DoesNotExist:
+        raise ObjectDoesNotExist("Wallet not found")
 
     # Update wallet balance
     wallet.deposit(amount)
