@@ -5,10 +5,10 @@ from celery import Celery
 
 os.environ.setdefault(
     "DJANGO_SETTINGS_MODULE",
-    "project.settings"
+    "wallet.settings"
 )
 
-app = Celery("project")
+app = Celery("wallet")
 
 app.config_from_object(
     "django.conf:settings",

@@ -2,8 +2,7 @@ import uuid
 from django.db import transaction
 from wallets.models import Wallet, Transaction
 from django.utils import timezone
-from django.core.exceptions import ObjectDoesNotExist
-
+from rest_framework.exceptions import NotFound
 
 @transaction.atomic
 def deposit(wallet_uuid: uuid.UUID, amount: int, idempotency_key: str | None = None, ) -> Transaction:
@@ -28,7 +27,7 @@ def deposit(wallet_uuid: uuid.UUID, amount: int, idempotency_key: str | None = N
         )
 
     except Wallet.DoesNotExist:
-        raise ObjectDoesNotExist("Wallet not found")
+        raise NotFound("Wallet not found")
 
     # Update wallet balance
     wallet.deposit(amount)

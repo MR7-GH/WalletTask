@@ -5,7 +5,7 @@ from celery import shared_task
 from django.utils import timezone
 from django.db import transaction
 from wallets.models import Transaction, Wallet
-from django.core.exceptions import ObjectDoesNotExist
+from rest_framework.exceptions import NotFound
 from wallets.services.provider_service import (
 PaymentProvider, ProviderTimeoutException
 )
@@ -20,7 +20,7 @@ def create_scheduled_withdraw(
         wallet = Wallet.objects.get(uuid=wallet_uuid)
 
     except Wallet.DoesNotExist:
-        raise ObjectDoesNotExist("Wallet not found")
+        raise NotFound("Wallet not found")
 
     if amount <= 0:
         raise ValueError("Amount must be positive")
@@ -28,15 +28,15 @@ def create_scheduled_withdraw(
     if execute_at <= timezone.now():
         raise ValueError("execute_at must be in future")
 
-    transaction = Transaction.objects.create(
+    tx = Transaction.objects.create(
         wallet=wallet,
         amount=amount,
-        type=Transaction.Type.WITHDRAW,
+        t_type=Transaction.Type.WITHDRAW,
         status=Transaction.Status.PENDING,
         execute_at=execute_at,
     )
 
-    return transaction
+    return tx
 
 
 @shared_task
