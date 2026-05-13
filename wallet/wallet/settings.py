@@ -90,8 +90,23 @@ DATABASES = {
 # Redis for being used as a Broker (For celery)
 REDIS_HOST = "127.0.0.1"
 REDIS_PORT = 6379
-REDIS_TRANSACTION_DB = 2
+REDIS_TRANSACTION_DB = 1
 
+#CELERY OPTIONS
+CELERY_BROKER_URL = (
+    f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_TRANSACTION_DB}"
+)
+CELERY_RESULT_BACKEND = (
+    f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_TRANSACTION_DB}"
+)
+CELERY_TASK_ACKS_LATE = True
+CELERY_TASK_REJECT_ON_WORKER_LOST = True
+CELERY_BEAT_SCHEDULE = {
+    "scan-pending-withdraws": {
+        "task": "wallets.services.withdraw_service.scan_pending_withdraws",
+        "schedule": 60.0,
+    },
+}
 
 # Password validation
 # https://docs.djangoproject.com/en/3.2/ref/settings/#auth-password-validators

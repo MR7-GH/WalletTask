@@ -66,7 +66,7 @@ def scan_pending_withdraws():
 
             locked_tx.status = Transaction.Status.SCHEDULED
             locked_tx.save(update_fields=["status"])
-
+            # Using celery - First go to queue
             execute_withdraw.apply_async(
                 args=[locked_tx.id],
                 eta=locked_tx.execute_at,
@@ -112,7 +112,6 @@ def execute_withdraw(transaction_id):
         tx.save(
             update_fields=[
                 "status",
-                "execute_at",
             ]
         )
 
@@ -120,6 +119,8 @@ def execute_withdraw(transaction_id):
     finalize_transaction(tx)
 
 def finalize_transaction(tx):
+    if tx.status != Transaction.Status.PROCESSING:
+        return
     # Sending a request for money transfer
     try:
         response = PaymentProvider.withdraw(
@@ -128,14 +129,14 @@ def finalize_transaction(tx):
         )
     # if we had timeout :
     except ProviderTimeoutException:
-        while True: # Then we send another request to validate the transfer
+        for _ in range(12): # Then we send another request to validate the transfer
             response = PaymentProvider.check_transaction(
                 transaction_id=tx.id
             )
             if response:
                 break  # if we got response we go to next step
             # and if we still had timeout , wait and then try again
-            time.sleep(5)
+            self.retry(countdown=5)
 
     # Now finalizing the transaction with the result gained from response
     with transaction.atomic():
@@ -154,10 +155,10 @@ def finalize_transaction(tx):
         # Finish the task by labeling success
         if response["status"] == "SUCCESS":
             tx.status = Transaction.Status.SUCCESS
-            tx.save()
+            tx.save(update_fields=["status"])
         # We should pay back!
         else:
             wallet.balance += tx.amount
-            wallet.save()
             tx.status = Transaction.Status.FAILED
-            tx.save()
+            wallet.save(update_fields=["balance"])
+            tx.save(update_fields=["status"])
