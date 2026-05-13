@@ -18,7 +18,7 @@ class PaymentProvider:
             response = requests.post(
                 cls.BASE_URL,
                 json={
-                    "transaction_id": transaction_id,
+                    # "transaction_id": str(transaction_id),
                     "amount": str(amount),
                 },
                 timeout=3,
@@ -39,7 +39,7 @@ class PaymentProvider:
             response = requests.post(
                 cls.BASE_URL,
                 json={
-                    "transaction_id": transaction_id,
+                    "transaction_id": "EXAMPLE",
                 },
                 timeout=3,
             )

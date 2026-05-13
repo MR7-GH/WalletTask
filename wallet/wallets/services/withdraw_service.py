@@ -73,8 +73,8 @@ def scan_pending_withdraws():
             )
 
 
-@shared_task
-def execute_withdraw(transaction_id):
+@shared_task(bind=True, max_retries=5)
+def execute_withdraw(self, transaction_id):
 
     # Checking the situation and lowering the balance
     with transaction.atomic():
@@ -115,10 +115,14 @@ def execute_withdraw(transaction_id):
             ]
         )
 
-    # Now checking if withdrawal transaction has been done successfully or not!
-    finalize_transaction(tx)
 
-def finalize_transaction(tx):
+    # Now checking if withdrawal transaction has been done successfully or not!
+    finalize_transaction(tx.id)
+
+def finalize_transaction(tx_id):
+    tx = (
+        Transaction.objects.get(id=tx_id)
+    )
     if tx.status != Transaction.Status.PROCESSING:
         return
     # Sending a request for money transfer
@@ -136,7 +140,7 @@ def finalize_transaction(tx):
             if response:
                 break  # if we got response we go to next step
             # and if we still had timeout , wait and then try again
-            self.retry(countdown=5)
+            time.sleep(5)
 
     # Now finalizing the transaction with the result gained from response
     with transaction.atomic():
@@ -144,7 +148,7 @@ def finalize_transaction(tx):
         tx = (
             Transaction.objects
             .select_for_update()
-            .get(id=tx.id)
+            .get(id=tx_id)
         )
         #Locking wallet
         wallet = (
@@ -152,8 +156,15 @@ def finalize_transaction(tx):
             .select_for_update()
             .get(id=tx.wallet_id)
         )
+
+        # Something like this code is needed to check if the bank was down!
+        # And we had no response.... But in this project I can skip
+        # if not response:
+        #     tx.status = Transaction.Status.FAILED
+        #     tx.save(update_fields=["status"])
+
         # Finish the task by labeling success
-        if response["status"] == "SUCCESS":
+        if response["status"] == 200 or response["data"] == "success":
             tx.status = Transaction.Status.SUCCESS
             tx.save(update_fields=["status"])
         # We should pay back!

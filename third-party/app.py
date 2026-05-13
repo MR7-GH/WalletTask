@@ -19,6 +19,7 @@ async def random_status():
 @app.route("/", methods=["POST"])
 async def simple_request():
     data = await random_status()
+    print(data,"\n")
     return jsonify(data)
 
 
